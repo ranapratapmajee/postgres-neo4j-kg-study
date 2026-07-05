@@ -1,0 +1,29 @@
+services:
+  postgres19:
+      image: postgres:19beta1
+      container_name: kg-postgres19-beta
+      environment:
+        POSTGRES_USER: admin
+        POSTGRES_PASSWORD: rana1234
+        POSTGRES_DB: mydb
+      ports:
+        - "5432:5432"
+      volumes:
+        # CHANGED: Mount to the parent directory instead of /data directly
+        - ./storage/pg19_data:/var/lib/postgresql
+      restart: unless-stopped
+
+  neo4j:
+      image: neo4j:latest
+      container_name: kg-neo4j
+      ports:
+        - "7474:7474" # HTTP Connector
+        - "7687:7687" # Bolt Driver Port
+      environment:
+        - NEO4J_AUTH=neo4j/rana1234
+        - NEO4J_server_memory_heap_initial__size=256m
+        - NEO4J_server_memory_heap_max__size=512m
+        - NEO4J_server_memory_pagecache_size=128m  # Reduced slightly for lower local overhead
+      volumes:
+        - ./storage/neo4j_data:/data
+      restart: unless-stopped
